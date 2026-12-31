@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf9f5">
+    <title>PhoneSpill</title>
+    <meta name="description" content="Find out which data breaches exposed a phone number, and since when.">
+    <link rel="icon" href="data:,">
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>PhoneSpill</header>
+    <main>
+      <h1><strong>Who leaked your number,</strong> and since when?</h1>
+      <form>
+        <label>Country <select name="country" required></select></label>
+        <label>Phone number <input name="phone" type="tel" autocomplete="tel" placeholder="+1 202 555 0143" required></label>
+        <label>Email <input name="email" type="email" autocomplete="email" placeholder="optional"></label>
+        <button type="submit">Check</button>
+      </form>
+      <div id="checks">
+        <article id="phone-check">
+          <canvas aria-hidden="true"></canvas>
+          <div role="status"></div>
+        </article>
+        <article id="email-check" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <div role="status"></div>
+        </article>
+      </div>
+    </main>
+  </body>
+</html>

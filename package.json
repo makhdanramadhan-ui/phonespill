@@ -1,0 +1,22 @@
+{
+  "name": "phonespill",
+  "version": "1.0.0",
+  "description": "Find out which data breaches exposed a phone number, and since when. Runs locally, no account or API key.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/index.js",
+    "lint": "eslint .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "libphonenumber-js": "^1.13.19"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
+  }
+}
