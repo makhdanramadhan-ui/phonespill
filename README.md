@@ -1,6 +1,8 @@
 # PhoneSpill
 
-Find out which data breaches exposed a phone number, and since when. Works with numbers from any country, runs on your own machine, and needs no account or API key.
+Find out which data breaches exposed a phone number, and since when. Works with numbers from any country, with no account or API key.
+
+**[phonespill.lynx-akhdan.workers.dev](https://phonespill.lynx-akhdan.workers.dev)**
 
 ![PhoneSpill showing results for a sample number and email](docs/screenshot.png)
 
@@ -11,7 +13,7 @@ Find out which data breaches exposed a phone number, and since when. Works with 
 - Shows the source, date and a link to the breach record where one exists.
 - Links to the free Have I Been Pwned dashboard when an email appears in malware logs, so its owner can see which logins were stolen.
 
-## Getting started
+## Running locally
 
 Requires [Node.js](https://nodejs.org) 22 or later.
 
@@ -22,7 +24,16 @@ npm install
 npm start
 ```
 
-Open http://localhost:4170. Set the `PORT` environment variable to use a different port.
+Open http://localhost:4170. No Cloudflare account is needed for local use.
+
+## Deploying your own
+
+PhoneSpill runs on Cloudflare Workers, including the free plan.
+
+```bash
+npx wrangler login
+npm run deploy
+```
 
 ## Understanding the results
 
@@ -36,13 +47,12 @@ Dates come from the sources and describe the breach, not the moment a particular
 
 ## Privacy
 
-- The phone number is sent to LeakCheck. The email address, if provided, is sent to LeakCheck and XposedOrNot.
+- The phone number is sent to LeakCheck through this app's own server, because LeakCheck does not accept requests from browsers. The email address, if provided, is sent the same way, and from the browser directly to XposedOrNot.
 - PhoneSpill does not store or log the numbers and emails you check. The browser only remembers the selected country.
 - Leaked values are never displayed, and sources that Have I Been Pwned marks as sensitive are not named.
+- Lookups are rate limited per visitor to prevent bulk searches.
 
 Only check numbers and addresses that are yours, or that you have permission to check.
-
-The server accepts connections from `localhost` only. Do not expose it to the internet without adding ownership verification and rate limiting.
 
 ## Development
 
@@ -53,9 +63,10 @@ npm test
 
 | Path | Purpose |
 | --- | --- |
-| `server/` | HTTP server, number parsing, source clients and result merging |
-| `public/` | Interface, written without a framework or build step |
-| `test/` | Tests for the lookup logic and the HTTP server |
+| `src/` | Interface, number parsing, source clients and result merging |
+| `worker/` | Cloudflare Worker that forwards lookups to LeakCheck |
+| `public/` | HTML, styles, fonts and response headers |
+| `test/` | Tests for the lookup logic and the Worker |
 
 ## Data sources
 

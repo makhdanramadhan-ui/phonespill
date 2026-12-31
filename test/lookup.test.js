@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lookup } from "../server/lookup.js";
-import { InputError } from "../server/phone.js";
-import { parseLeakCheck, parseXposedOrNot } from "../server/sources.js";
+import { lookup } from "../src/lookup.js";
+import { InputError } from "../src/phone.js";
+import { parseXposedOrNot } from "../src/sources.js";
 
 const breach = (Name, Domain, BreachDate, extra = {}) => ({
   Name,
@@ -139,8 +139,6 @@ test("keeps results from other sources when one fails", async () => {
   assert.equal(incomplete, true);
 });
 
-test("distinguishes an empty answer from a source failure", () => {
-  assert.deepEqual(parseLeakCheck({ success: false, error: "Not found" }), []);
-  assert.throws(() => parseLeakCheck({ success: false, error: "Limit reached" }));
+test("treats an email without breaches as an empty result", () => {
   assert.deepEqual(parseXposedOrNot({ ExposedBreaches: null }), []);
 });

@@ -1,13 +1,17 @@
 {
   "name": "phonespill",
   "version": "1.0.0",
-  "description": "Find out which data breaches exposed a phone number, and since when. Runs locally, no account or API key.",
+  "description": "Find out which data breaches exposed a phone number, and since when.",
   "license": "MIT",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node server/index.js",
+    "build": "esbuild src/app.js --bundle --minify --format=esm --outfile=public/app.js",
+    "start": "npm run build && wrangler dev --port 4170",
+    "deploy": "npm run build && wrangler deploy",
     "lint": "eslint .",
     "test": "node --test"
   },
@@ -16,7 +20,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "wrangler": "^4.177.0"
   }
 }

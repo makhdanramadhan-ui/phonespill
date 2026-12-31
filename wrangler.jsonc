@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "phonespill",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "public",
+    "run_worker_first": ["/api/*"]
+  },
+  "ratelimits": [
+    { "name": "LOOKUPS", "namespace_id": "4170", "simple": { "limit": 20, "period": 60 } }
+  ]
+}

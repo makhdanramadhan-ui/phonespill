@@ -1,4 +1,6 @@
+import { lookup } from "./lookup.js";
 import { createParticles } from "./particles.js";
+import { InputError, listCountries } from "./phone.js";
 
 const TAGS = { Passwords: "password", "Phone numbers": "phone number" };
 
@@ -110,16 +112,12 @@ function delay(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-async function requestJson(url, options) {
-  const response = await fetch(url, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error);
-  return body;
-}
-
 function showError(error) {
-  const answer = error instanceof TypeError ? "Server is offline" : error.message;
-  phoneCheck.output.replaceChildren(panel("", { state: "failed", answer, detail: "" }));
+  const failure =
+    error instanceof InputError
+      ? { answer: error.message, detail: "" }
+      : { answer: "Check failed", detail: "try again" };
+  phoneCheck.output.replaceChildren(panel("", { state: "failed", ...failure }));
 }
 
 form.addEventListener("submit", async (event) => {
@@ -129,12 +127,7 @@ form.addEventListener("submit", async (event) => {
   button.textContent = "Checking";
   resetChecks(input, "scanning");
   try {
-    const request = requestJson("/api/lookup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
-    });
-    const [{ phone, email }] = await Promise.all([request, delay(MIN_SCAN_MS)]);
+    const [{ phone, email }] = await Promise.all([lookup(input), delay(MIN_SCAN_MS)]);
     showResult(phoneCheck, displayNumber(input.phone), resultPanel(input.phone, phone, "Phone numbers"));
     if (email) showResult(emailCheck, input.email, resultPanel(input.email, email));
   } catch (error) {
@@ -159,13 +152,9 @@ form.elements.country.addEventListener("change", (event) => {
   localStorage.setItem(COUNTRY_KEY, event.target.value);
 });
 
-requestJson("/api/countries")
-  .then((countries) => {
-    const country = preferredCountry();
-    form.elements.country.replaceChildren(
-      ...countries.map(({ code, name, callingCode }) =>
-        element("option", { value: code, textContent: `${name} +${callingCode}`, selected: code === country }),
-      ),
-    );
-  })
-  .catch(showError);
+const country = preferredCountry();
+form.elements.country.replaceChildren(
+  ...listCountries().map(({ code, name, callingCode }) =>
+    element("option", { value: code, textContent: `${name} +${callingCode}`, selected: code === country }),
+  ),
+);
