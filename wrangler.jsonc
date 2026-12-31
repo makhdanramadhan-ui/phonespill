@@ -7,6 +7,10 @@
     "directory": "public",
     "run_worker_first": ["/api/*"]
   },
+  "durable_objects": {
+    "bindings": [{ "name": "LEAKCHECK", "class_name": "LeakCheckQueue" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LeakCheckQueue"] }],
   "ratelimits": [
     { "name": "LOOKUPS", "namespace_id": "4170", "simple": { "limit": 20, "period": 60 } }
   ]

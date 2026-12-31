@@ -1,12 +1,6 @@
-const TIMEOUT_MS = 20_000;
-const LEAKCHECK_INTERVAL_MS = 1_100;
+const TIMEOUT_MS = 45_000;
 
-let leakCheckQueue = Promise.resolve();
 let catalogue = null;
-
-function delay(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
 
 async function fetchJson(url, options) {
   const response = await fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -14,18 +8,13 @@ async function fetchJson(url, options) {
   return response.json();
 }
 
-export function searchLeakCheck(query) {
-  const request = leakCheckQueue.then(() =>
-    fetchJson("/api/leakcheck", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
-    }),
-  );
-  leakCheckQueue = request.catch(() => {}).then(() => delay(LEAKCHECK_INTERVAL_MS));
-  return request.then(({ sources }) =>
-    sources.map(({ name, date }) => ({ name, date: date || null, dataClasses: [] })),
-  );
+export async function searchLeakCheck(query) {
+  const { sources } = await fetchJson("/api/leakcheck", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query }),
+  });
+  return sources.map(({ name, date }) => ({ name, date: date || null, dataClasses: [] }));
 }
 
 export async function searchXposedOrNot(email) {

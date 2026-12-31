@@ -64,7 +64,7 @@ npm test
 | Path | Purpose |
 | --- | --- |
 | `src/` | Interface, number parsing, source clients and result merging |
-| `worker/` | Cloudflare Worker that forwards lookups to LeakCheck |
+| `worker/` | Cloudflare Worker that queues lookups and forwards them to LeakCheck, which allows one request per second |
 | `public/` | HTML, styles, fonts and response headers |
 | `test/` | Tests for the lookup logic and the Worker |
 
